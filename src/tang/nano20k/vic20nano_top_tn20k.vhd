@@ -104,14 +104,10 @@ attribute syn_keep of clk_pixel_x10 : signal is 1;
 attribute syn_keep of clk_pixel_x5  : signal is 1;
 attribute syn_keep of mspi_clk_x5   : signal is 1;
 
-signal audio_data_l  : std_logic_vector(17 downto 0);
-signal audio_data_r  : std_logic_vector(17 downto 0);
 
 -- external memory
-signal sdram_data   : unsigned(7 downto 0);
 signal dout         : std_logic_vector(7 downto 0);
 signal dram_addr    : std_logic_vector(22 downto 0);
-signal ram_ready    : std_logic;
 signal cs           : std_logic;
 signal we           : std_logic;
 signal din          : std_logic_vector(7 downto 0);
@@ -124,8 +120,6 @@ signal iec_atn_o   : std_logic;
 signal iec_atn_i   : std_logic;
 
   -- keyboard
-signal keyboard_matrix_out : std_logic_vector(7 downto 0);
-signal keyboard_matrix_in  : std_logic_vector(7 downto 0);
 signal joyUsb1      : std_logic_vector(6 downto 0);
 signal joyUsb2      : std_logic_vector(6 downto 0);
 signal joyUsb1A     : std_logic_vector(6 downto 0);
@@ -147,21 +141,11 @@ signal pot2        : std_logic_vector(7 downto 0);
 signal mouse_x_pos : signed(10 downto 0);
 signal mouse_y_pos : signed(10 downto 0);
 
-signal ram_ce      :  std_logic;
-signal ram_we      :  std_logic;
-signal romCE       :  std_logic;
 
 signal ntscMode    :  std_logic;
 signal hsync       :  std_logic;
 signal vsync       :  std_logic;
-signal r           :  unsigned(7 downto 0);
-signal g           :  unsigned(7 downto 0);
-signal b           :  unsigned(7 downto 0);
 
-signal pb_out      : std_logic_vector(7 downto 0);
-signal pc2_n       : std_logic;
-signal pb_in       : std_logic_vector(7 downto 0);
-signal flag2_n     : std_logic;
 
 -- BL616 interfaces
 signal mcu_start      : std_logic;
@@ -184,7 +168,6 @@ signal mouse_btns     : std_logic_vector(1 downto 0);
 signal mouse_x        : signed(7 downto 0);
 signal mouse_y        : signed(7 downto 0);
 signal mouse_strobe   : std_logic;
-signal old_sync       : std_logic;
 signal osd_status     : std_logic;
 signal ws2812_color   : std_logic_vector(23 downto 0);
 signal system_reset   : std_logic_vector(1 downto 0);
@@ -228,16 +211,13 @@ signal c1541rom_cs    : std_logic;
 signal c1541rom_addr  : std_logic_vector(14 downto 0);
 signal c1541rom_data  : std_logic_vector(7 downto 0);
 signal ext_en         : std_logic;
-signal freeze_key     : std_logic;
-signal hsync_out       : std_logic;
-signal vsync_out       : std_logic;
+signal usb_key        : std_logic_vector(7 downto 0);
+signal kbd_strobe     : std_logic;
 signal hblank          : std_logic;
 signal vblank          : std_logic;
 
 signal paddle_1        : std_logic_vector(7 downto 0);
 signal paddle_2        : std_logic_vector(7 downto 0);
-signal paddle_3        : std_logic_vector(7 downto 0);
-signal paddle_4        : std_logic_vector(7 downto 0);
 signal key_r1          : std_logic;
 signal key_r2          : std_logic;
 signal key_l1          : std_logic;
@@ -283,7 +263,6 @@ signal loader_busy     : std_logic;
 signal img_select      : std_logic_vector(2 downto 0);
 signal ioctl_download  : std_logic := '0';
 signal old_download    : std_logic := '0';
-signal ioctl_load_addr : std_logic_vector(22 downto 0);
 signal ioctl_wr        : std_logic;
 signal ioctl_data      : std_logic_vector(7 downto 0);
 signal ioctl_addr      : std_logic_vector(22 downto 0);
@@ -300,7 +279,6 @@ signal mc_reset        : std_logic;
 signal mc_addr         : std_logic_vector(22 downto 0);
 signal mc_wr_n         : std_logic;
 signal mc_nvram_sel    : std_logic;
-signal mc_rom_sel      : std_logic;
 signal vic_wr_n        : std_logic;
 signal vic_io2_sel     : std_logic;
 signal vic_io3_sel     : std_logic;
@@ -317,7 +295,6 @@ signal ioctl_wr_d      : std_logic;
 signal extmem_sel      : std_logic;
 signal p2_h            : std_logic;
 signal resetvic20      : std_logic;
-signal old_reset       : std_logic;
 signal tap_play_addr   : std_logic_vector(22 downto 0);
 signal tap_last_addr   : std_logic_vector(22 downto 0);
 signal tap_version     : std_logic_vector(1 downto 0);
@@ -327,16 +304,13 @@ signal cass_sense      : std_logic;
 signal cass_read       : std_logic;
 signal cass_run        : std_logic;
 signal cass_finish     : std_logic;
-signal cass_snd        : std_logic;
 signal tap_download    : std_logic;
 signal tap_reset       : std_logic;
 signal tap_loaded      : std_logic;
-signal tap_play_btn    : std_logic;
 signal tap_wrreq       : std_logic;
 signal tap_wrfull      : std_logic;
 signal tap_autoplay    : std_logic;
 signal tap_sdram_oe    : std_logic := '0';
-signal tap_wr          : std_logic := '0';
 signal cass_aud        : std_logic;
 signal audio_l         : std_logic_vector(17 downto 0);
 signal audio_r         : std_logic_vector(17 downto 0);
@@ -365,7 +339,6 @@ signal uart_rxD        : std_logic_vector(1 downto 0);
 signal uart_rx_filtered: std_logic;
 signal clkref          : std_logic;
 signal oe              : std_logic;
-signal system_reset_d  : std_logic;
 signal disk_pause      : std_logic;
 signal tap_data_in     : std_logic_vector(7 downto 0);
 signal p2_hD           : std_logic;
@@ -381,7 +354,7 @@ signal flash_ready     : std_logic;
 signal pll_locked_comb : std_logic;
 signal shift_mod       : std_logic_vector(1 downto 0);
 signal uart_tx_i       : std_logic;
-signal spi_ext         : std_logic;
+signal spi_ext         : std_logic := '0';
 signal spi_intn        : std_logic;
 signal uart_ext_tx     : std_logic;
 signal uart_ext_rx     : std_logic;
@@ -450,9 +423,9 @@ begin
 -- BL616 console to hw pins for external USB-UART adapter
 bl616_mon_tx <= uart_rx;
 
-process (clk32)
+process (clk_27mhz)
 begin
-  if rising_edge(clk32) then
+  if rising_edge(clk_27mhz) then
     if pll_locked = '0' then
       spi_ext <= '0';
     elsif pmod_companion_ss = '0' then
@@ -1089,16 +1062,12 @@ hid_inst: entity work.hid
   db9_port        => db9_joy,
   irq             => hid_int,
   iack            => int_ack(1),
-  shift_mod       => shift_mod,
   -- output HID data received from USB
   joystick0       => joystick1,
   joystick1       => joystick2,
   numpad          => numpad,
-  keyboard_matrix_out => keyboard_matrix_out,
-  keyboard_matrix_in  => keyboard_matrix_in,
-  key_restore     => freeze_key,
-  tape_play       => open,
-  mod_key         => open,
+  usb_kbd         => usb_key,
+  kbd_strobe      => kbd_strobe,
   mouse_btns      => mouse_btns,
   mouse_x         => mouse_x,
   mouse_y         => mouse_y,
@@ -1239,12 +1208,9 @@ vic_inst: entity work.VIC20
 		i_center      => i_center,
 		i_pal         => not ntscMode,
 		i_wide        => '0',
-		--
-		ps2_key       => (others => '0'),
   -- keyboard interface
-    keyboard_matrix_out => keyboard_matrix_out,
-    keyboard_matrix_in  => keyboard_matrix_in,
-		tape_play     => open,
+		usb_key      => usb_key,
+		kbd_strobe   => kbd_strobe,
 		--
 		o_audio       => vic_audio,
 
@@ -1308,13 +1274,9 @@ begin
     dl_wr <= '0';
     old_download <= ioctl_download;
     ioctl_wr_d <= ioctl_wr;
-    system_reset_d <= system_reset(1);
-
-    tap_wr <= '0';
     if (ioctl_wr and ioctl_download and load_tap) = '1' then
       state <= x"0";
       if ioctl_addr = 12 then tap_version <= ioctl_data(1 downto 0); end if;
-      tap_wr <= '1';
     end if;
 
     if ioctl_download and load_prg then
