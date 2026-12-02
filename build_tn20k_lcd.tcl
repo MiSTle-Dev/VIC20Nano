@@ -52,7 +52,7 @@ add_file src/t65/T65_MCode.vhd
 add_file src/t65/T65_Pack.vhd
 add_file src/vic20.vhd
 add_file src/vic20_clocks.vhd
-add_file src/vic20_keyboard.vhd
+add_file src/fpga64_keyboard.vhd
 add_file src/tang/nano20k_lcd/vic20nano_top_tn20k_lcd.vhd
 add_file src/tang/nano20k_lcd/vic20nano_top_tn20k_lcd.cst
 add_file src/tang/nano20k_lcd/vic20nano_top_tn20k_lcd.sdc
@@ -61,7 +61,6 @@ add_file src/c1530.vhd
 add_file src/fifo_sc_hs/fifo_sc_hs.vhd
 add_file src/megacart.v
 add_file src/megacart_nvram.v
-add_file src/misc/vic20_keymap.v
 
 set_option -synthesis_tool gowinsynthesis
 set_option -output_base_name vic20nano_tn20k_lcd
@@ -72,8 +71,7 @@ set_option -use_mspi_as_gpio 1
 set_option -use_sspi_as_gpio 1
 set_option -rw_check_on_ram 0
 set_option -user_code 00000001
-set_option -bit_compress 1
-set_option -multi_boot 1
+set_option -multi_boot 0
 set_option -mspi_jump 0
 
 #run syn

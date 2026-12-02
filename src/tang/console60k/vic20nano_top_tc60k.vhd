@@ -71,16 +71,6 @@ entity VIC20_TOP_console60k is
     O_sdram_addr    : out std_logic_vector(12 downto 0); -- 13 bit multiplexed address bus
     O_sdram_ba      : out std_logic_vector(1 downto 0); -- two banks
     O_sdram_dqm     : out std_logic_vector(1 downto 0); -- 16/2
-    -- Gamepad Dualshock P0
-    ds_clk          : out std_logic;
-    ds_mosi         : out std_logic;
-    ds_miso         : in std_logic;
-    ds_cs           : out std_logic;
-    -- Gamepad DualShock P1
-    ds2_clk       : out std_logic;
-    ds2_mosi      : out std_logic;
-    ds2_miso      : in std_logic;
-    ds2_cs        : out std_logic;
     -- spi flash interface
     mspi_cs       : out std_logic;
     mspi_clk      : out std_logic;
@@ -119,8 +109,6 @@ attribute syn_keep of clk_pixel_x5_ntsc : signal is 1;
 attribute syn_keep of clk_pixel_x5  : signal is 1;
 attribute syn_keep of mspi_clk_x5   : signal is 1;
 
-signal audio_data_l  : std_logic_vector(17 downto 0);
-signal audio_data_r  : std_logic_vector(17 downto 0);
 
 -- external memory
 signal sdram_data   : unsigned(7 downto 0);
@@ -139,8 +127,6 @@ signal iec_atn_o   : std_logic;
 signal iec_atn_i   : std_logic;
 
   -- keyboard
-signal keyboard_matrix_out : std_logic_vector(7 downto 0);
-signal keyboard_matrix_in  : std_logic_vector(7 downto 0);
 signal joyUsb1      : std_logic_vector(6 downto 0);
 signal joyUsb2      : std_logic_vector(6 downto 0);
 signal joyUsb1A     : std_logic_vector(6 downto 0);
@@ -169,14 +155,7 @@ signal romCE       :  std_logic;
 signal ntscMode    :  std_logic;
 signal hsync       :  std_logic;
 signal vsync       :  std_logic;
-signal r           :  unsigned(7 downto 0);
-signal g           :  unsigned(7 downto 0);
-signal b           :  unsigned(7 downto 0);
 
-signal pb_out      : std_logic_vector(7 downto 0);
-signal pc2_n       : std_logic;
-signal pb_in       : std_logic_vector(7 downto 0);
-signal flag2_n     : std_logic;
 
 -- BL616 interfaces
 signal mcu_start      : std_logic;
@@ -199,7 +178,6 @@ signal mouse_btns     : std_logic_vector(1 downto 0);
 signal mouse_x        : signed(7 downto 0);
 signal mouse_y        : signed(7 downto 0);
 signal mouse_strobe   : std_logic;
-signal old_sync       : std_logic;
 signal osd_status     : std_logic;
 signal ws2812_color   : std_logic_vector(23 downto 0);
 signal system_reset   : std_logic_vector(1 downto 0);
@@ -243,16 +221,13 @@ signal c1541rom_cs    : std_logic;
 signal c1541rom_addr  : std_logic_vector(14 downto 0);
 signal c1541rom_data  : std_logic_vector(7 downto 0);
 signal ext_en         : std_logic;
-signal freeze_key     : std_logic;
-signal hsync_out       : std_logic;
-signal vsync_out       : std_logic;
+signal usb_key        : std_logic_vector(7 downto 0);
+signal kbd_strobe     : std_logic;
 signal hblank          : std_logic;
 signal vblank          : std_logic;
 
 signal paddle_1        : std_logic_vector(7 downto 0);
 signal paddle_2        : std_logic_vector(7 downto 0);
-signal paddle_3        : std_logic_vector(7 downto 0);
-signal paddle_4        : std_logic_vector(7 downto 0);
 signal key_r1          : std_logic;
 signal key_r2          : std_logic;
 signal key_l1          : std_logic;
@@ -267,21 +242,6 @@ signal key_left        : std_logic;
 signal key_right       : std_logic;
 signal key_start       : std_logic;
 signal key_select      : std_logic;
-signal key_r12         : std_logic;
-signal key_r22         : std_logic;
-signal key_l12         : std_logic;
-signal key_l22         : std_logic;
-signal key_triangle2   : std_logic;
-signal key_square2     : std_logic;
-signal key_circle2     : std_logic;
-signal key_cross2      : std_logic;
-signal key_up2         : std_logic;
-signal key_down2       : std_logic;
-signal key_left2       : std_logic;
-signal key_right2      : std_logic;
-signal key_start2      : std_logic;
-signal key_select2     : std_logic;
-
 signal audio_div       : unsigned(8 downto 0);
 ---
 signal v20_en          : std_logic; 
@@ -342,7 +302,6 @@ signal ioctl_wr_d      : std_logic;
 signal extmem_sel      : std_logic;
 signal p2_h            : std_logic;
 signal resetvic20      : std_logic;
-signal old_reset       : std_logic;
 signal tap_play_addr  : std_logic_vector(22 downto 0);
 signal tap_last_addr  : std_logic_vector(22 downto 0);
 signal tap_version    : std_logic_vector(1 downto 0);
@@ -361,7 +320,6 @@ signal tap_wrreq      : std_logic;
 signal tap_wrfull     : std_logic;
 signal tap_autoplay   : std_logic;
 signal tap_sdram_oe   : std_logic := '0';
-signal tap_wr         : std_logic := '0';
 signal cass_aud       : std_logic;
 signal audio_l        : std_logic_vector(17 downto 0);
 signal audio_r        : std_logic_vector(17 downto 0);
@@ -390,22 +348,18 @@ signal uart_rxD          : std_logic_vector(1 downto 0);
 signal uart_rx_filtered  : std_logic;
 signal clkref            : std_logic;
 signal oe                : std_logic;
-signal system_reset_d    : std_logic;
 signal disk_pause        : std_logic;
 signal tap_data_in       : std_logic_vector(7 downto 0);
 signal p2_hD             : std_logic;
 signal system_uart       : std_logic_vector(1 downto 0);
 signal uart_rx_muxed     : std_logic;
-signal paddle_1_analogA  : std_logic;
-signal paddle_1_analogB  : std_logic;
-signal paddle_2_analogA  : std_logic;
-signal paddle_2_analogB  : std_logic;
 signal flash_ready       : std_logic;
 signal shift_mod         : std_logic_vector(1 downto 0);
+signal spi_ext           : std_logic := '0';
 signal spi_intn          : std_logic;
 signal uart_tx_i         : std_logic;
 signal boot_button_detected : std_logic := '1';
-signal spi_ext           : std_logic; 
+signal btn_captured      : std_logic := '0';
 
 constant TAP_ADDR      : std_logic_vector(22 downto 0) := 23x"200000";
 
@@ -439,22 +393,25 @@ end component;
 
 begin
 
-  process (pll_locked_pal)
+  process (clk)
   begin
-    if rising_edge(pll_locked_pal) then
-      boot_button_detected <= '1' when key_user_n = '0' or key_reset_n = '0' else '0';
+    if rising_edge(clk) then
+      if btn_captured = '0' and pll_locked_pal = '1' then
+        boot_button_detected <= (not key_user_n) or (not key_reset_n);
+        btn_captured <= '1';
+      end if;
     end if;
   end process;
 
 -- enable JTAG if any button has been pressed during boot and also once
 -- the external FPGA Companion has been seen
-  jtagseln <= '1' when (not pll_locked_pal or boot_button_detected or spi_ext or bl616_jtagsel) = '0' else '0';
+  jtagseln <= not (not pll_locked_pal or boot_button_detected or spi_ext or bl616_jtagsel);
   -- BL616 console to hw pins for external USB-UART adapter
   bl616_mon_tx <= uart_rx;
 
-  process (clk64_pal)
+  process (clk)
   begin
-    if rising_edge(clk64_pal) then
+    if rising_edge(clk) then
       if pll_locked_pal = '0' then
         spi_ext <= '0';
       elsif pmod_companion_ss = '0' then
@@ -470,84 +427,6 @@ begin
   spi_irqn <= uart_tx_i when spi_ext = '1' else spi_intn;
   pmod_companion_dout <= spi_io_dout;
   pmod_companion_intn <= spi_intn;
-
-gamepad_p1: entity work.dualshock2
-    port map (
-    clk           => clk32,
-    rst           => resetvic20,
-    vsync         => vsync,
-    ds2_dat       => ds_miso,
-    ds2_cmd       => ds_mosi,
-    ds2_att       => ds_cs,
-    ds2_clk       => ds_clk,
-    ds2_ack       => '0',
-    analog        => paddle_1_analogA or paddle_1_analogB,
-    stick_lx      => paddle_1,
-    stick_ly      => paddle_2,
-    stick_rx      => open,
-    stick_ry      => open,
-    key_up        => key_up,
-    key_down      => key_down,
-    key_left      => key_left,
-    key_right     => key_right,
-    key_l1        => key_l1,
-    key_l2        => key_l2,
-    key_r1        => key_r1,
-    key_r2        => key_r2,
-    key_triangle  => key_triangle,
-    key_square    => key_square,
-    key_circle    => key_circle,
-    key_cross     => key_cross,
-    key_start     => key_start,
-    key_select    => key_select,
-    key_lstick    => open,
-    key_rstick    => open,
-    debug1        => open,
-    debug2        => open
-    );
-
-    gamepad_p2: entity work.dualshock2
-    port map (
-    clk           => clk32,
-    rst           => resetvic20,
-    vsync         => vsync,
-    ds2_dat       => ds2_miso,
-    ds2_cmd       => ds2_mosi,
-    ds2_att       => ds2_cs,
-    ds2_clk       => ds2_clk,
-    ds2_ack       => '0',
-    analog        => paddle_2_analogA or paddle_2_analogB,
-    stick_lx      => paddle_3,
-    stick_ly      => paddle_4,
-    stick_rx      => open,
-    stick_ry      => open,
-    key_up        => key_up2,
-    key_down      => key_down2,
-    key_left      => key_left2,
-    key_right     => key_right2,
-    key_l1        => key_l12,
-    key_l2        => key_l22,
-    key_r1        => key_r12,
-    key_r2        => key_r22,
-    key_triangle  => key_triangle2,
-    key_square    => key_square2,
-    key_circle    => key_circle2,
-    key_cross     => key_cross2,
-    key_start     => key_start2,
-    key_select    => key_select2,
-    key_lstick    => open,
-    key_rstick    => open,
-    debug1        => open,
-    debug2        => open
-    );
-
---led_ws2812: entity work.ws2812
---  port map
---  (
---   clk    => clk32,
---   color  => ws2812_color,
---   data   => ws2812
---  );
 
 process(clk32, disk_reset)
 variable reset_cnt : integer range 0 to 2147483647;
@@ -888,15 +767,12 @@ leds(1) <= '0';
 
 --                    6   5  4  3  2  1  0
 --                  TR3 TR2 TR RI LE DN UP digital c64 
-joyDS2_p1  <= key_circle  & key_cross  & key_square  & key_right  & key_left  & key_down  & key_up;
-joyDS2_p2  <= key_circle2 & key_cross2 & key_square2 & key_right2 & key_left2 & key_down2 & key_up2;
 joyDigital <= 7x"00";
 joyUsb1    <= joystick1(6 downto 4) & joystick1(0) & joystick1(1) & joystick1(2) & joystick1(3);
 joyUsb2    <= joystick2(6 downto 4) & joystick2(0) & joystick2(1) & joystick2(2) & joystick2(3);
 joyNumpad  <= '0' & numpad(5 downto 4) & numpad(0) & numpad(1) & numpad(2) & numpad(3);
 joyMouse   <= "00" & mouse_btns(0) & "000" & mouse_btns(1);
-joyDS2A_p1 <= "00" & '0' & key_cross  & key_square  & "00";
-joyDS2A_p2 <= "00" & '0' & key_cross2 & key_square2 & "00"; 
+joyDS2A_p1 <= (others => '0');
 joyUsb1A   <= "00" & '0' & joystick1(5) & joystick1(4) & "00"; -- Y,X button
 joyUsb2A   <= "00" & '0' & joystick2(5) & joystick2(4) & "00"; -- Y,X button
 
@@ -908,65 +784,35 @@ begin
 	if rising_edge(clk32) then
     case port_1_sel is
       when "0000"  => joyA <= joyDigital;
-        paddle_1_analogA <= '0';
-        paddle_2_analogA <= '0';      
       when "0001"  => joyA <= joyUsb1;
-        paddle_1_analogA <= '0';
-        paddle_2_analogA <= '0';
       when "0010"  => joyA <= joyUsb2;
-        paddle_1_analogA <= '0';
-        paddle_2_analogA <= '0';
       when "0011"  => joyA <= joyNumpad;
-        paddle_1_analogA <= '0';
-        paddle_2_analogA <= '0';
       when "0100"  => joyA <= joyDS2_p1;
-        paddle_1_analogA <= '0';
-        paddle_2_analogA <= '0';
       when "0101"  => joyA <= joyMouse;
-        paddle_1_analogA <= '0';
-        paddle_2_analogA <= '0';
       when "0110"  => joyA <= joyDS2A_p1;
-        paddle_1_analogA <= '1';
-        paddle_2_analogA <= '0';
       when "0111"  => joyA <= joyUsb1A;
-        paddle_1_analogA <= '0';
-        paddle_2_analogA <= '0';
       when "1000"  => joyA <= joyUsb2A;
-        paddle_1_analogA <= '0';
-        paddle_2_analogA <= '0';
-      when "1001"  => joyA <= (others => '0');
-        paddle_1_analogA <= '0';
-        paddle_2_analogA <= '0';
-      when "1010"  => joyA <= joyDS2_p2;
-        paddle_1_analogA <= '0';
-        paddle_2_analogA <= '0';
-      when "1011"  => joyA <= joyDS2A_p2;
-        paddle_1_analogA <= '0';
-        paddle_2_analogA <= '1';
+      when "1001"  => joyA <= (others => '0');--9
+      when "1010"  => joyA <= joyDS2_p2;   -- 10
+      when "1011"  => joyA <= joyDS2A_p2;  -- 11
       when others  => joyA <= (others => '0');
-        paddle_1_analogA <= '0';
-        paddle_2_analogA <= '0';
       end case;
   end if;
 end process;
 
 -- paddle pins - mouse
-pot1 <= not paddle_1 when port_1_sel = "0110" else 
-        not paddle_3 when port_1_sel = "1011" else
+pot1 <= not paddle_1 when port_1_sel = "0110" else -- J2D TN20k single DS2 mode
+        not paddle_1 when port_1_sel = "1011" else -- MS20k cable
         joystick1_x_pos(7 downto 0) when port_1_sel = "0111" else
         joystick2_x_pos(7 downto 0) when port_1_sel = "1000" else
         '0' & std_logic_vector(mouse_x_pos(6 downto 1)) & '0' when port_1_sel = "0101" else 
-        x"ff" when unsigned(port_1_sel) < 5 and joyA(5) = '1' else
-        x"ff" when unsigned(port_1_sel) = "1010" and joyA(5) = '1' else
         x"ff";
 
 pot2 <= not paddle_2 when port_1_sel = "0110" else
-        not paddle_4 when port_1_sel = "1011" else
+        not paddle_2 when port_1_sel = "1011" else
         joystick1_y_pos(7 downto 0) when port_1_sel = "0111" else 
         joystick2_y_pos(7 downto 0) when port_1_sel = "1000" else
         '0' & std_logic_vector(mouse_y_pos(6 downto 1)) & '0' when port_1_sel = "0101" else 
-        x"ff" when unsigned(port_1_sel) < 5 and joyA(6) = '1' else
-        x"ff" when unsigned(port_1_sel) = "1010" and joyA(6) = '1' else
         x"ff";
 
 process(clk32, system_reset(0))
@@ -1034,16 +880,12 @@ hid_inst: entity work.hid
   db9_port        => db9_joy,
   irq             => hid_int,
   iack            => int_ack(1),
-  shift_mod       => shift_mod,
   -- output HID data received from USB
   joystick0       => joystick1,
   joystick1       => joystick2,
   numpad          => numpad,
-  keyboard_matrix_out => keyboard_matrix_out,
-  keyboard_matrix_in  => keyboard_matrix_in,
-  key_restore     => freeze_key,
-  tape_play       => open,
-  mod_key         => open,
+  usb_kbd         => usb_key,
+  kbd_strobe      => kbd_strobe,
   mouse_btns      => mouse_btns,
   mouse_x         => mouse_x,
   mouse_y         => mouse_y,
@@ -1184,12 +1026,9 @@ vic_inst: entity work.VIC20
 		i_center      => i_center,
 		i_pal         => not ntscMode,
 		i_wide        => '0',
-		--
-		ps2_key       => (others => '0'),
   -- keyboard interface
-    keyboard_matrix_out => keyboard_matrix_out,
-    keyboard_matrix_in  => keyboard_matrix_in,
-		tape_play     => open,
+		usb_key      => usb_key,
+		kbd_strobe   => kbd_strobe,
 		--
 		o_audio       => vic_audio,
 
@@ -1253,13 +1092,9 @@ begin
     dl_wr <= '0';
     old_download <= ioctl_download;
     ioctl_wr_d <= ioctl_wr;
-    system_reset_d <= system_reset(1);
-
-    tap_wr <= '0';
     if (ioctl_wr and ioctl_download and load_tap) = '1' then
       state <= x"0";
       if ioctl_addr = 12 then tap_version <= ioctl_data(1 downto 0); end if;
-      tap_wr <= '1';
     end if;
 
     if ioctl_download and load_prg then

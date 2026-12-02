@@ -163,7 +163,8 @@ begin
 	pressed <= not usb_key(7);
 	mod_key <= mod_key1 or mod_key2;
 	key_shift <= key_shiftl or key_shiftr;
-	
+	reset_key <= '0';	
+
 	matrix: process(clk)
 	begin
 		if rising_edge(clk) then
