@@ -119,8 +119,6 @@ attribute syn_keep of clk_pixel_x5_ntsc : signal is 1;
 attribute syn_keep of clk_pixel_x5  : signal is 1;
 attribute syn_keep of mspi_clk_x5   : signal is 1;
 
-signal audio_data_l  : std_logic_vector(17 downto 0);
-signal audio_data_r  : std_logic_vector(17 downto 0);
 
 -- external memory
 signal sdram_data   : unsigned(7 downto 0);
@@ -139,8 +137,6 @@ signal iec_atn_o   : std_logic;
 signal iec_atn_i   : std_logic;
 
   -- keyboard
-signal keyboard_matrix_out : std_logic_vector(7 downto 0);
-signal keyboard_matrix_in  : std_logic_vector(7 downto 0);
 signal joyUsb1      : std_logic_vector(6 downto 0);
 signal joyUsb2      : std_logic_vector(6 downto 0);
 signal joyUsb1A     : std_logic_vector(6 downto 0);
@@ -243,9 +239,8 @@ signal c1541rom_cs    : std_logic;
 signal c1541rom_addr  : std_logic_vector(14 downto 0);
 signal c1541rom_data  : std_logic_vector(7 downto 0);
 signal ext_en         : std_logic;
-signal freeze_key     : std_logic;
-signal hsync_out       : std_logic;
-signal vsync_out       : std_logic;
+signal usb_key        : std_logic_vector(7 downto 0);
+signal kbd_strobe     : std_logic;
 signal hblank          : std_logic;
 signal vblank          : std_logic;
 
@@ -342,7 +337,6 @@ signal ioctl_wr_d      : std_logic;
 signal extmem_sel      : std_logic;
 signal p2_h            : std_logic;
 signal resetvic20      : std_logic;
-signal old_reset       : std_logic;
 signal tap_play_addr  : std_logic_vector(22 downto 0);
 signal tap_last_addr  : std_logic_vector(22 downto 0);
 signal tap_version    : std_logic_vector(1 downto 0);
@@ -390,7 +384,6 @@ signal uart_rxD          : std_logic_vector(1 downto 0);
 signal uart_rx_filtered  : std_logic;
 signal clkref            : std_logic;
 signal oe                : std_logic;
-signal system_reset_d    : std_logic;
 signal disk_pause        : std_logic;
 signal tap_data_in       : std_logic_vector(7 downto 0);
 signal p2_hD             : std_logic;
@@ -402,11 +395,11 @@ signal paddle_2_analogA  : std_logic;
 signal paddle_2_analogB  : std_logic;
 signal flash_ready       : std_logic;
 signal shift_mod         : std_logic_vector(1 downto 0);
+signal spi_ext           : std_logic := '0';
 signal spi_intn          : std_logic;
 signal uart_tx_i         : std_logic;
 signal boot_button_detected : std_logic := '1';
-signal spi_ext           : std_logic := '0';
-signal sys_jtagseln      : std_logic;
+signal btn_captured      : std_logic := '0';
 
 constant TAP_ADDR      : std_logic_vector(22 downto 0) := 23x"200000";
 
@@ -440,26 +433,26 @@ end component;
 
 begin
 
-  process (pll_locked_pal)
+  process (clk)
   begin
-    if rising_edge(pll_locked_pal) then
-      boot_button_detected <= '1' when key_user_n = '0' or key_reset_n = '0' else '0';
+    if rising_edge(clk) then
+      if btn_captured = '0' and pll_locked_pal = '1' then
+        boot_button_detected <= (not key_user_n) or (not key_reset_n);
+        btn_captured <= '1';
+      end if;
     end if;
   end process;
 
 -- enable JTAG if any button has been pressed during boot and also once
 -- the external FPGA Companion has been seen
-  jtagseln  <= not bl616_jtagsel or spi_ext;
-  sys_jtagseln <= not (not pll_locked_pal or bl616_jtagsel);
+  jtagseln <= not (not pll_locked_pal or boot_button_detected or spi_ext or bl616_jtagsel);
   -- BL616 console to hw pins for external USB-UART adapter
   bl616_mon_tx <= uart_rx;
 
-  process (clk64_pal, pll_locked_pal)
+  process (clk)
   begin
-    if pll_locked_pal = '0' then
-        spi_ext <= '0';
-    elsif rising_edge(clk64_pal) then
-      if bl616_jtagsel = '1' then
+    if rising_edge(clk) then
+      if pll_locked_pal = '0' then
         spi_ext <= '0';
       elsif pmod_companion_ss = '0' then
         spi_ext <= '1';
@@ -1031,16 +1024,12 @@ hid_inst: entity work.hid
   db9_port        => db9_joy,
   irq             => hid_int,
   iack            => int_ack(1),
-  shift_mod       => shift_mod,
   -- output HID data received from USB
   joystick0       => joystick1,
   joystick1       => joystick2,
   numpad          => numpad,
-  keyboard_matrix_out => keyboard_matrix_out,
-  keyboard_matrix_in  => keyboard_matrix_in,
-  key_restore     => freeze_key,
-  tape_play       => open,
-  mod_key         => open,
+  usb_kbd         => usb_key,
+  kbd_strobe      => kbd_strobe,
   mouse_btns      => mouse_btns,
   mouse_x         => mouse_x,
   mouse_y         => mouse_y,
@@ -1110,7 +1099,7 @@ module_inst: entity work.sysctrl
 flash_inst: entity work.flash 
 port map(
     clk       => clk64_pal,
-    resetn    => sys_jtagseln,
+    resetn    => pll_locked_pal and jtagseln,
     ready     => flash_ready,
     busy      => open,
     address   => (x"7" & "000" & dos_sel & c1541rom_addr),  -- 64Mbit 
@@ -1181,12 +1170,9 @@ vic_inst: entity work.VIC20
 		i_center      => i_center,
 		i_pal         => not ntscMode,
 		i_wide        => '0',
-		--
-		ps2_key       => (others => '0'),
   -- keyboard interface
-    keyboard_matrix_out => keyboard_matrix_out,
-    keyboard_matrix_in  => keyboard_matrix_in,
-		tape_play     => open,
+		usb_key      => usb_key,
+		kbd_strobe   => kbd_strobe,
 		--
 		o_audio       => vic_audio,
 
@@ -1250,13 +1236,9 @@ begin
     dl_wr <= '0';
     old_download <= ioctl_download;
     ioctl_wr_d <= ioctl_wr;
-    system_reset_d <= system_reset(1);
-
-    tap_wr <= '0';
     if (ioctl_wr and ioctl_download and load_tap) = '1' then
       state <= x"0";
       if ioctl_addr = 12 then tap_version <= ioctl_data(1 downto 0); end if;
-      tap_wr <= '1';
     end if;
 
     if ioctl_download and load_prg then

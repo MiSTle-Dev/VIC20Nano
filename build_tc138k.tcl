@@ -2,6 +2,7 @@ set_device GW5AST-LV138PG484AC1/I0 -device_version B
 
 add_file src/c1541/mist_sd_card.sv
 add_file src/dualshock2.v
+add_file src/fpga64_keyboard.vhd
 add_file src/gowin_dpb/gowin_dpb_track_buffer_b.v
 add_file src/gowin_dpb/gowin_dpb_trkbuf.v
 add_file src/gowin_dpb/sector_dpram.v
@@ -26,7 +27,6 @@ add_file src/misc/sd_card.v
 add_file src/misc/sd_rw.v
 add_file src/misc/sdcmd_ctrl.v
 add_file src/misc/sysctrl.v
-add_file src/misc/vic20_keymap.v
 add_file src/misc/video_analyzer.v
 add_file src/sdram.sv
 add_file src/tang/console60k/video.v
@@ -61,7 +61,6 @@ add_file src/tang/console138k/gowin_pll_138k_pal_mod.vhd
 add_file src/tang/console138k/gowin_pll_138k_ntsc.vhd
 add_file src/tang/console138k/gowin_pll_138k_ntsc_mod.vhd
 add_file src/vic20_clocks.vhd
-add_file src/vic20_keyboard.vhd
 add_file src/vic20_tp25k.vhd
 add_file src/tang/console138k/vic20nano_top.vhd
 add_file src/tang/console138k/vic20nano_top.cst
@@ -85,15 +84,10 @@ set_option -user_code 00000001
 set_option -bit_compress 1
 set_option -multi_boot 0
 set_option -mspi_jump 0
-set_option -vccx 1.8
-set_option -vcc 0.9
 set_option -power_on_reset_monitor 1
-set_option -timing_driven 1
-set_option -place_option 3
-set_option -route_option 2
-set_option -ireg_in_iob 0
-set_option -oreg_in_iob 0
-set_option -ioreg_in_iob 0
+set_option -ireg_in_iob 1
+set_option -oreg_in_iob 1
+set_option -ioreg_in_iob 1
 set_option -cst_warn_to_error 1
 set_option -rpt_auto_place_io_info 1
 set_option -convert_sdp32_36_to_sdp16_18 1

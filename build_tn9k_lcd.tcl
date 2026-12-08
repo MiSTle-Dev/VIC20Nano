@@ -1,5 +1,6 @@
 set_device GW1NR-LV9QN88PC6/I5 -name GW1NR-9C
 
+add_file src/fpga64_keyboard.vhd
 add_file src/tang/nano9k/gowin_dpb/gowin_dpb_track_buffer_b.v
 add_file src/tang/nano9k/gowin_dpb/gowin_dpb_trkbuf.v
 add_file src/tang/nano9k/gowin_dpb/sector_dpram.v
@@ -45,13 +46,11 @@ add_file src/t65/T65_MCode.vhd
 add_file src/t65/T65_Pack.vhd
 add_file src/tang/nano9k/vic20_tn9k.vhd
 add_file src/vic20_clocks.vhd
-add_file src/vic20_keyboard.vhd
 add_file src/tang/nano9k_lcd/vic20nano_top_tn9k_lcd.vhd
 add_file src/tang/nano9k_lcd/vic20nano_top_tn9k_lcd.cst
 add_file src/tang/nano9k_lcd/vic20nano_top_tn9k_lcd.sdc
 add_file src/loader_sd_card.sv
 add_file src/megacart.v
-add_file src/misc/vic20_keymap.v
 
 set_option -synthesis_tool gowinsynthesis
 set_option -output_base_name vic20nano_tn9k_lcd

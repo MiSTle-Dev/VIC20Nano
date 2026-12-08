@@ -99,9 +99,8 @@ entity VIC20 is
 		i_pal        : in  std_logic;
 		i_wide       : in  std_logic;
 		--
-		ps2_key      : in  std_logic_vector(10 downto 0);
-  	keyboard_matrix_out : out  std_logic_vector(7 downto 0);
-	  keyboard_matrix_in  :  in  std_logic_vector(7 downto 0);
+		usb_key      : in std_logic_vector(7 downto 0);
+		kbd_strobe   : in std_logic;
 		tape_play    : out std_logic;
 		--
 		o_audio      : out std_logic_vector(5 downto 0);
@@ -478,28 +477,39 @@ begin
   keybd_col_out_s <= keybd_col_out or not keybd_col_oe;
 
   reset_key <= '0';
-  keybd_restore <= '0';
   tape_play <= '0';
 
-keyboard_inst: entity work.vic20_keyboard
+Keyboard_inst: entity work.fpga64_keyboard
 port map (
-	clk => I_SYSCLK,
-	reset => '0',
+  clk => I_SYSCLK,
 
-	keyboard_matrix_out => keyboard_matrix_out,
-	keyboard_matrix_in => keyboard_matrix_in,
+  reset => reset,
+  usb_key => usb_key,
+  kbd_strobe => kbd_strobe,
 
-  pai => keybd_row_out_s,
-  pao => keybd_row_in,
-  pbi => keybd_col_out_s,
-  pbo => keybd_col_in,
+  pai(7)          => keybd_row_out_s(0),
+  pai(6 downto 1) => keybd_row_out_s(6 downto 1),
+  pai(0)          => keybd_row_out_s(7),
 
-  shift_mod => "00",
+  pao(7)          => keybd_row_in(0),
+  pao(6 downto 1) => keybd_row_in(6 downto 1),
+  pao(0)          => keybd_row_in(7),
 
-	restore_key => open,
-	tape_play => open,
-	mod_key => open,
-	backwardsReadingEnabled => '1'
+  pbi(7)          => keybd_col_out_s(3),
+  pbi(6 downto 4) => keybd_col_out_s(6 downto 4),
+  pbi(3)          => keybd_col_out_s(7),
+  pbi(2 downto 0) => keybd_col_out_s(2 downto 0),
+
+  pbo(7)          => keybd_col_in(3),
+  pbo(6 downto 4) => keybd_col_in(6 downto 4),
+  pbo(3)          => keybd_col_in(7),
+  pbo(2 downto 0) => keybd_col_in(2 downto 0),
+
+  reset_key => open,
+  restore_key => keybd_restore,
+  tape_play => open,
+  mod_key => open,
+  backwardsReadingEnabled => '1'
 );
 
   p_irq_resolve : process(expansion_irq_l, expansion_nmi_l,
