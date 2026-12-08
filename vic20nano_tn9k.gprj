@@ -6,6 +6,7 @@
     <Device name="GW1NR-9C" pn="GW1NR-LV9QN88PC6/I5">gw1nr9c-004</Device>
     <FileList>
         <File path="src/dualshock2.v" type="file.verilog" enable="1"/>
+        <File path="src/fpga64_keyboard.vhd" type="file.vhdl" enable="1"/>
         <File path="src/hdmi/audio_clock_regeneration_packet.sv" type="file.verilog" enable="1"/>
         <File path="src/hdmi/audio_info_frame.sv" type="file.verilog" enable="1"/>
         <File path="src/hdmi/audio_sample_packet.sv" type="file.verilog" enable="1"/>
@@ -26,7 +27,6 @@
         <File path="src/misc/sd_rw.v" type="file.verilog" enable="1"/>
         <File path="src/misc/sdcmd_ctrl.v" type="file.verilog" enable="1"/>
         <File path="src/misc/sysctrl.v" type="file.verilog" enable="1"/>
-        <File path="src/misc/vic20_keymap.v" type="file.verilog" enable="1"/>
         <File path="src/misc/video.v" type="file.verilog" enable="1"/>
         <File path="src/misc/video_analyzer.v" type="file.verilog" enable="1"/>
         <File path="src/tang/nano9k/flash_dspi.v" type="file.verilog" enable="1"/>
@@ -54,7 +54,6 @@
         <File path="src/tang/nano9k/vic20_tn9k.vhd" type="file.vhdl" enable="1"/>
         <File path="src/tang/nano9k/vic20nano_top_tn9k.vhd" type="file.vhdl" enable="1"/>
         <File path="src/vic20_clocks.vhd" type="file.vhdl" enable="1"/>
-        <File path="src/vic20_keyboard.vhd" type="file.vhdl" enable="1"/>
         <File path="src/tang/nano9k/vic20nano_top_tn9k.cst" type="file.cst" enable="1"/>
         <File path="src/tang/nano9k/vic20nano_top_tn9k.sdc" type="file.sdc" enable="1"/>
     </FileList>

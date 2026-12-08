@@ -2,6 +2,7 @@ set_device GW2A-LV18PG256C8/I7 -name GW2A-18C
 
 add_file src/c1541/mist_sd_card.sv
 add_file src/dualshock2.v
+add_file src/fpga64_keyboard.vhd
 add_file src/gowin_dpb/gowin_dpb_track_buffer_b.v
 add_file src/gowin_dpb/gowin_dpb_trkbuf.v
 add_file src/gowin_dpb/sector_dpram.v
@@ -52,7 +53,6 @@ add_file src/t65/T65_MCode.vhd
 add_file src/t65/T65_Pack.vhd
 add_file src/vic20.vhd
 add_file src/vic20_clocks.vhd
-add_file src/vic20_keyboard.vhd
 add_file src/tang/primer20k/vic20nano_top_tp20k.vhd
 add_file src/tang/primer20k/vic20nano_top_tp20k.cst
 add_file src/tang/primer20k/vic20nano_top_tp20k.sdc
@@ -65,7 +65,6 @@ add_file src/tang/primer20k/ddr3_controller.v
 add_file src/tang/primer20k/ddr3_tester.v
 add_file src/megacart.v
 add_file src/megacart_nvram.v
-add_file src/misc/vic20_keymap.v
 
 set_option -synthesis_tool gowinsynthesis
 set_option -output_base_name vic20nano_tp20k

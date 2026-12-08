@@ -94,8 +94,8 @@ signal iec_atn_o   : std_logic;
 signal iec_atn_i   : std_logic;
 
   -- keyboard
-signal keyboard_matrix_out : std_logic_vector(7 downto 0);
-signal keyboard_matrix_in  : std_logic_vector(7 downto 0);
+signal usb_key : std_logic_vector(7 downto 0);
+signal kbd_strobe : std_logic;
 signal joyUsb1      : std_logic_vector(6 downto 0);
 signal joyUsb2      : std_logic_vector(6 downto 0);
 signal joyUsb1A     : std_logic_vector(6 downto 0);
@@ -878,16 +878,12 @@ hid_inst: entity work.hid
   db9_port        => db9_joy,
   irq             => hid_int,
   iack            => int_ack(1),
-  shift_mod       => shift_mod,
   -- output HID data received from USB
   joystick0       => joystick1,
   joystick1       => joystick2,
   numpad          => numpad,
-  keyboard_matrix_out => keyboard_matrix_out,
-  keyboard_matrix_in  => keyboard_matrix_in,
-  key_restore     => freeze_key,
-  tape_play       => open,
-  mod_key         => open,
+  usb_kbd         => usb_key,
+  kbd_strobe      => kbd_strobe,
   mouse_btns      => mouse_btns,
   mouse_x         => mouse_x,
   mouse_y         => mouse_y,
@@ -1013,10 +1009,9 @@ vic_inst: entity work.VIC20
 		i_pal         => not ntscMode,
 		i_wide        => '0',
 		--
-		ps2_key       => (others => '0'),
   -- keyboard interface
-    keyboard_matrix_out => keyboard_matrix_out,
-    keyboard_matrix_in  => keyboard_matrix_in,
+    usb_key => usb_key,
+    kbd_strobe => kbd_strobe,
 		tape_play     => open,
 		--
 		o_audio       => vic_audio,

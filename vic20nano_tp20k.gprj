@@ -7,6 +7,7 @@
     <FileList>
         <File path="src/c1541/mist_sd_card.sv" type="file.verilog" enable="1"/>
         <File path="src/dualshock2.v" type="file.verilog" enable="1"/>
+        <File path="src/fpga64_keyboard.vhd" type="file.vhdl" enable="1"/>
         <File path="src/gowin_dpb/gowin_dpb_track_buffer_b.v" type="file.verilog" enable="1"/>
         <File path="src/gowin_dpb/gowin_dpb_trkbuf.v" type="file.verilog" enable="1"/>
         <File path="src/gowin_dpb/sector_dpram.v" type="file.verilog" enable="1"/>
@@ -32,7 +33,6 @@
         <File path="src/misc/sd_rw.v" type="file.verilog" enable="1"/>
         <File path="src/misc/sdcmd_ctrl.v" type="file.verilog" enable="1"/>
         <File path="src/misc/sysctrl.v" type="file.verilog" enable="1"/>
-        <File path="src/misc/vic20_keymap.v" type="file.verilog" enable="1"/>
         <File path="src/misc/video_analyzer.v" type="file.verilog" enable="1"/>
         <File path="src/misc/ws2812.v" type="file.verilog" enable="1"/>
         <File path="src/tang/console60k/video.v" type="file.verilog" enable="1"/>
@@ -68,7 +68,6 @@
         <File path="src/tang/primer20k/vic20nano_top_tp20k.vhd" type="file.vhdl" enable="1"/>
         <File path="src/vic20.vhd" type="file.vhdl" enable="1"/>
         <File path="src/vic20_clocks.vhd" type="file.vhdl" enable="1"/>
-        <File path="src/vic20_keyboard.vhd" type="file.vhdl" enable="1"/>
         <File path="src/tang/primer20k/vic20nano_top_tp20k.cst" type="file.cst" enable="1"/>
         <File path="src/tang/primer20k/vic20nano_top_tp20k.sdc" type="file.sdc" enable="1"/>
     </FileList>
